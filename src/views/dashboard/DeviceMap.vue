@@ -149,6 +149,11 @@ import DeviceTreePanel from './components/DeviceTreePanel.vue';
 import AlarmMessagePanel from './components/AlarmMessagePanel.vue';
 import SendMessageDialog from './components/SendMessageDialog.vue';
 
+// 导入轮询管理
+import { usePolling } from '@/composables/usePolling';
+
+const { start: startPolling, stop: stopPolling, isPolling } = usePolling(3000);
+
 // --- UI 控制 ---
 const showDataPanel = ref(true);
 
@@ -171,8 +176,6 @@ const messageList = ref([]);
 const fenceList = ref([]);
 const drawPanelVisible = ref(false);
 const fenceForm = reactive({ name: '', shape: 'circle', radius: 500, centerLat: 39.9042, centerLng: 116.4074, polygonPoints: [] });
-
-let pollTimer = null;
 
 // --- 消息发送状态 ---
 const msgDialogVisible = ref(false);
@@ -231,14 +234,13 @@ const handleNodeClick = (data) => {
   fetchLocation();
   fetchLogs(data.deviceId);
 
-  if (!pollTimer) {
-    pollTimer = setInterval(() => {
-      fetchLocation();
-      fetchGatewayStatus();
-      fetchLogs(selectedDevice.value.deviceId);
-      loadFenceData(selectedDevice.value.deviceId);
-    }, 3000);
-  }
+  // 使用 usePolling 统一管理轮询
+  startPolling(() => {
+    fetchLocation();
+    fetchGatewayStatus();
+    fetchLogs(selectedDevice.value.deviceId);
+    loadFenceData(selectedDevice.value.deviceId);
+  }, 3000);
 };
 
 const fetchHistoryTrack = async (deviceId) => {
@@ -398,7 +400,9 @@ onMounted(() => {
   loadDeviceTree();
   fetchGatewayStatus();
 });
-onUnmounted(() => { if (pollTimer) clearInterval(pollTimer); });
+onUnmounted(() => {
+  stopPolling();
+});
 </script>
 
 <style scoped>
