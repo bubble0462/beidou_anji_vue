@@ -4,8 +4,7 @@ import { ElMessage } from 'element-plus'
 import router from '@/router'
 
 const request = axios.create({
-    // baseURL 在 Task 7 中会改为环境变量配置
-    baseURL: 'http://localhost:8080/api',
+    baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
     timeout: 10000
 })
 
