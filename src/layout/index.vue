@@ -16,7 +16,7 @@
     </el-aside>
     <el-container>
       <el-header>
-        <div>欢迎您，admin</div>
+        <div>欢迎您，{{ username }}</div>
         <el-button type="danger" link @click="logout">退出登录</el-button>
       </el-header>
       <el-main>
@@ -28,8 +28,20 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 const router = useRouter()
+
+const username = computed(() => {
+  try {
+    const token = localStorage.getItem('token')
+    if (!token) return '用户'
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    return payload.username || '用户'
+  } catch {
+    return '用户'
+  }
+})
 
 const logout = () => {
   localStorage.removeItem('token')

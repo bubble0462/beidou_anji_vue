@@ -12,9 +12,9 @@ const request = axios.create({
 request.interceptors.request.use(config => {
     const token = localStorage.getItem('token')
     if (token) {
-        // 优先使用标准 Authorization: Bearer 格式
+        // 标准 Authorization: Bearer 格式
         config.headers['Authorization'] = 'Bearer ' + token
-        // 兼容旧版后端（同时保留 token header）
+        // TODO: 后端完全迁移到 Bearer Token 后移除此行
         config.headers['token'] = token
     }
     return config

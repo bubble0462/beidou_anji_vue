@@ -390,7 +390,6 @@ const sendMarineMessage = async (content) => {
       content: content
     });
     ElMessage.success("报文已加入发射队列！");
-    msgDialogVisible.value = false;
   } catch (e) {
     ElMessage.error("发送失败");
   }
