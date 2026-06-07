@@ -13,28 +13,17 @@ const router = createRouter({
       path: '/',
       component: Layout,
       redirect: '/dashboard',
-      children: [{
-        path: 'dashboard',
-        component: () => import('@/views/dashboard/DeviceMap.vue')
-      }]
-    },
-    // 设备管理页面
-    {
-      path: '/',
-      component: Layout,
-      redirect: '/dashboard',
       children: [
         {
           path: 'dashboard',
           component: () => import('@/views/dashboard/DeviceMap.vue')
         },
-        // ★★★ 新增这一段 ★★★
         {
           path: 'device-manage',
           component: () => import('@/views/device/index.vue')
         }
       ]
-    },
+    }
   ]
 })
 
