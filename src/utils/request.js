@@ -4,7 +4,8 @@ import { ElMessage } from 'element-plus'
 import router from '@/router'
 
 const request = axios.create({
-    baseURL: 'http://localhost:8080/api', // 你的后端地址
+    // baseURL 在 Task 7 中会改为环境变量配置
+    baseURL: 'http://localhost:8080/api',
     timeout: 10000
 })
 
@@ -12,6 +13,9 @@ const request = axios.create({
 request.interceptors.request.use(config => {
     const token = localStorage.getItem('token')
     if (token) {
+        // 优先使用标准 Authorization: Bearer 格式
+        config.headers['Authorization'] = 'Bearer ' + token
+        // 兼容旧版后端（同时保留 token header）
         config.headers['token'] = token
     }
     return config
@@ -23,13 +27,13 @@ request.interceptors.response.use(
         const res = response.data
         if (res.code !== 200) {
             ElMessage.error(res.msg || '系统错误')
-            if (res.code === 401) { // 假设401是未登录
+            if (res.code === 401) { // 未登录或令牌失效
                 localStorage.removeItem('token')
                 router.push('/login')
             }
             return Promise.reject(new Error(res.msg))
         }
-        return res // 只返回 res.data 部分
+        return res
     },
     error => {
         ElMessage.error('网络错误: ' + error.message)
