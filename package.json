@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:build": "vite build",
+    "ci": "npm run test:build"
   },
   "dependencies": {
     "@vue-leaflet/vue-leaflet": "^0.10.1",
