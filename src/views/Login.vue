@@ -7,11 +7,11 @@
           <span>北斗电子围栏监控系统</span>
         </div>
       </template>
-      <el-form @submit.prevent="handleLogin">
-        <el-form-item>
+      <el-form ref="formRef" :model="form" :rules="rules" @submit.prevent="handleLogin">
+        <el-form-item prop="username">
           <el-input v-model="form.username" placeholder="账号 (admin)" prefix-icon="User" />
         </el-form-item>
-        <el-form-item>
+        <el-form-item prop="password">
           <el-input v-model="form.password" type="password" placeholder="密码 (123456)" prefix-icon="Lock" show-password />
         </el-form-item>
         <el-form-item>
@@ -29,16 +29,27 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
+const formRef = ref(null)
 const form = ref({ username: 'admin', password: '123456' })
 const loading = ref(false)
 
+const rules = {
+  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+}
+
 const handleLogin = async () => {
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+
   loading.value = true
   try {
     const res = await login(form.value)
     localStorage.setItem('token', res.data.token)
     ElMessage.success('登录成功')
-    router.push('/') // 跳转到首页
+    router.push('/')
+  } catch (e) {
+    ElMessage.error(e.message || '登录失败')
   } finally {
     loading.value = false
   }

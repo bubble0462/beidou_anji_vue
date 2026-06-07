@@ -23,16 +23,19 @@
           </template>
         </el-table-column>
         <el-table-column prop="lastActiveTime" label="最后活跃时间" width="180" />
+        <template #empty>
+          <el-empty description="暂无设备数据" :image-size="80" />
+        </template>
       </el-table>
     </el-card>
 
     <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="dialogVisible" title="新增设备" width="500px">
-      <el-form :model="form" label-width="100px">
-        <el-form-item label="北斗卡号">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+        <el-form-item label="北斗卡号" prop="deviceId">
           <el-input v-model="form.deviceId" placeholder="请输入硬件ID" />
         </el-form-item>
-        <el-form-item label="设备名称">
+        <el-form-item label="设备名称" prop="name">
           <el-input v-model="form.name" placeholder="例如：1号抢险车" />
         </el-form-item>
         <el-form-item label="持机人">
@@ -45,7 +48,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="submitForm">确定</el-button>
+          <el-button type="primary" @click="submitForm" :loading="submitting">确定</el-button>
         </span>
       </template>
     </el-dialog>
@@ -58,8 +61,10 @@ import { getDeviceList, saveDevice } from '@/api/device'
 import { ElMessage } from 'element-plus'
 
 const loading = ref(false)
+const submitting = ref(false)
 const tableData = ref([])
 const dialogVisible = ref(false)
+const formRef = ref(null)
 const form = ref({
   deviceId: '',
   name: '',
@@ -67,12 +72,19 @@ const form = ref({
   phone: ''
 })
 
+const rules = {
+  deviceId: [{ required: true, message: '请输入北斗卡号', trigger: 'blur' }],
+  name: [{ required: true, message: '请输入设备名称', trigger: 'blur' }]
+}
+
 // 加载数据
 const loadData = async () => {
   loading.value = true
   try {
     const res = await getDeviceList()
-    tableData.value = res.data
+    tableData.value = res.data || []
+  } catch (e) {
+    ElMessage.error('加载设备列表失败')
   } finally {
     loading.value = false
   }
@@ -86,12 +98,20 @@ const handleAdd = () => {
 
 // 提交保存
 const submitForm = async () => {
-  if(!form.value.deviceId) return ElMessage.warning('请输入北斗卡号')
-  
-  await saveDevice(form.value)
-  ElMessage.success('保存成功')
-  dialogVisible.value = false
-  loadData() // 刷新列表
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+
+  submitting.value = true
+  try {
+    await saveDevice(form.value)
+    ElMessage.success('保存成功')
+    dialogVisible.value = false
+    loadData()
+  } catch (e) {
+    ElMessage.error(e.message || '保存失败')
+  } finally {
+    submitting.value = false
+  }
 }
 
 onMounted(() => {
